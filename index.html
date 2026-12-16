@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Habit & Streak Tracker — App #5</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #09090b; color: #fafafa; display: flex; justify-content: center; padding: 40px 16px; margin: 0; }
+    .container { max-width: 520px; width: 100%; }
+    h1 { font-size: 1.8rem; margin-bottom: 4px; }
+    p.sub { color: #a1a1aa; margin-top: 0; margin-bottom: 24px; }
+    .add-row { display: flex; gap: 10px; margin-bottom: 20px; }
+    input { flex: 1; background: #18181b; color: #fafafa; border: 1px solid #27272a; border-radius: 12px; padding: 14px; font-size: 1rem; }
+    button.add-btn { background: #f97316; color: #09090b; font-weight: 800; border: none; padding: 0 20px; border-radius: 12px; cursor: pointer; font-size: 0.95rem; }
+    .habit-card { display: flex; justify-content: space-between; align-items: center; background: #18181b; border: 1px solid #27272a; border-radius: 14px; padding: 16px; margin-bottom: 12px; transition: border-color 0.2s; }
+    .habit-card.done { border-color: #22c55e; background: #111c16; }
+    .habit-left { display: flex; align-items: center; gap: 14px; cursor: pointer; flex: 1; }
+    .check { width: 26px; height: 26px; border-radius: 8px; border: 2px solid #52525b; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.95rem; color: #09090b; flex-shrink: 0; }
+    .habit-card.done .check { background: #22c55e; border-color: #22c55e; }
+    .habit-name { font-size: 1.05rem; font-weight: 600; }
+    .habit-card.done .habit-name { text-decoration: line-through; color: #a1a1aa; }
+    .right-actions { display: flex; align-items: center; gap: 12px; }
+    .streak-pill { background: #27272a; color: #fb923c; font-weight: 700; font-size: 0.85rem; padding: 5px 10px; border-radius: 999px; }
+    .del-btn { background: none; border: none; color: #71717a; cursor: pointer; font-size: 1.1rem; padding: 4px; }
+    .del-btn:hover { color: #ef4444; }
+    .footer-note { text-align: center; color: #52525b; font-size: 0.85rem; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔥 Daily Habit Tracker</h1>
+    <p class="sub">Check off your daily wins and keep your streak alive. Saves automatically.</p>
+
+    <div class="add-row">
+      <input id="habitInput" type="text" placeholder="Add a new habit (e.g., Ship 1 app today)..." onkeydown="if(event.key==='Enter') addHabit()" />
+      <button class="add-btn" onclick="addHabit()">+ Add</button>
+    </div>
+
+    <div id="habitList"></div>
+    <div class="footer-note">Progress is saved automatically in your browser.</div>
+  </div>
+
+  <script>
+    const defaultHabits = [
+      { id: 1, name: 'Build & ship 1 app', streak: 4, done: false },
+      { id: 2, name: 'Post daily update on X', streak: 2, done: false },
+      { id: 3, name: '25-min deep focus session', streak: 1, done: false }
+    ];
+
+    let habits = JSON.parse(localStorage.getItem('studio_habits')) || defaultHabits;
+
+    function save() {
+      localStorage.setItem('studio_habits', JSON.stringify(habits));
+    }
+
+    function render() {
+      const list = document.getElementById('habitList');
+      list.innerHTML = '';
+
+      habits.forEach((habit, index) => {
+        const card = document.createElement('div');
+        card.className = `habit-card ${habit.done ? 'done' : ''}`;
+        card.innerHTML = `
+          <div class="habit-left" onclick="toggleHabit(${index})">
+            <div class="check">${habit.done ? '✓' : ''}</div>
+            <div class="habit-name">${habit.name}</div>
+          </div>
+          <div class="right-actions">
+            <span class="streak-pill">🔥 ${habit.streak}d</span>
+            <button class="del-btn" onclick="deleteHabit(${index})" title="Delete">✕</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function addHabit() {
+      const input = document.getElementById('habitInput');
+      const name = input.value.trim();
+      if (!name) return;
+      habits.push({ id: Date.now(), name, streak: 0, done: false });
+      input.value = '';
+      save();
+      render();
+    }
+
+    function toggleHabit(index) {
+      const h = habits[index];
+      h.done = !h.done;
+      h.streak = h.done ? h.streak + 1 : Math.max(0, h.streak - 1);
+      save();
+      render();
+    }
+
+    function deleteHabit(index) {
+      habits.splice(index, 1);
+      save();
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
